@@ -1,5 +1,7 @@
 import Dexie, { type Table } from "dexie";
-import "dexie-export-import";
+
+// `dexie-export-import` references `self` at module scope, so it must only be
+// loaded in the browser. We import it lazily inside the export/import helpers.
 
 // Define TypeScript interfaces for our local tables
 export interface LocalJob {
@@ -66,7 +68,8 @@ export class PlacementDatabase extends Dexie {
    * Can be saved as a JSON file.
    */
   async exportDatabase(): Promise<Blob> {
-    return await this.export();
+    await import("dexie-export-import");
+    return await (this as unknown as { export: () => Promise<Blob> }).export();
   }
 
   /**
@@ -74,12 +77,21 @@ export class PlacementDatabase extends Dexie {
    * Merges data with existing data, or overwrites based on options.
    */
   async importDatabase(blob: Blob): Promise<void> {
-    await this.import(blob, {
+    await import("dexie-export-import");
+    await (
+      this as unknown as {
+        import: (b: Blob, opts: Record<string, unknown>) => Promise<void>;
+      }
+    ).import(blob, {
       overwriteValues: true,
       clearTablesBeforeImport: false,
     });
   }
 }
 
-// Export a singleton instance of the local database
-export const localDb = new PlacementDatabase();
+// Export a singleton instance of the local database.
+// IndexedDB only exists in the browser, so the instance is null during SSR.
+export const localDb =
+  typeof window !== "undefined"
+    ? new PlacementDatabase()
+    : (null as unknown as PlacementDatabase);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { verifyStudent } from "@/app/admin/students/actions";
+import { verifyStudent } from "@/app/college/students/actions";
 
 interface Props {
   studentId: string;

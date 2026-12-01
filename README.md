@@ -63,14 +63,14 @@ The platform centralizes placement operations, recruiter management, student app
 
 ### Frontend
 
-* Next.js 14
-* React
+* Next.js 16 (App Router, Turbopack)
+* React 19
 * TypeScript
-* Tailwind CSS
+* Tailwind CSS + design-token based UI
 
 ### Backend
 
-* Supabase
+* Supabase (Postgres, Auth, Storage, RLS)
 * PostgreSQL
 
 ### Infrastructure
@@ -93,10 +93,25 @@ The platform follows a multi-tenant architecture where each college operates as 
 
 ### User Roles
 
-* Super Admin
-* College Admin
-* Employer
-* Student
+* Super Admin (`super_admin`)
+* College Admin (`college_admin`)
+* Placement Committee (`placement_committee`)
+* Employer (`employer`)
+* Student (`student`)
+* Alumni (`alumni`)
+
+### Role → Portal
+
+| Role | Portal |
+| --- | --- |
+| `super_admin` | `/admin/dashboard` |
+| `college_admin` | `/college/dashboard` |
+| `placement_committee` | `/committee/dashboard` |
+| `employer` | `/employer/dashboard` |
+| `student` | `/student/dashboard` |
+| `alumni` | `/alumni/dashboard` |
+
+The mapping lives in `middleware.ts` (`ROUTE_ROLE_MAP` + `ROLE_HOME`).
 
 ### High-Level Workflow
 
@@ -110,32 +125,35 @@ Student → Job Application → Employer Review → Shortlist → Offer → Acce
 placement-dashboard-automation/
 
 ├── app/
-│   ├── (auth)/
-│   ├── student/
-│   ├── employer/
-│   ├── admin/
-│   └── super-admin/
+│   ├── auth/                 # login, signup, verification
+│   ├── student/              # student portal
+│   ├── employer/             # employer portal
+│   ├── college/              # college admin portal
+│   ├── committee/            # placement committee dashboard
+│   ├── alumni/               # alumni portal
+│   ├── admin/                # super admin dashboard
+│   └── api/                  # route handlers (employer flows, notifications…)
 │
 ├── components/
+│   ├── admin/                # shared admin tables & actions
+│   ├── college/              # announcement form, calendar, rules
+│   ├── employer/             # employer-specific UI
+│   ├── student/              # student portal widgets
+│   ├── layout/               # shell, sidebar, notification bell
+│   └── ui/                   # design-system primitives
 │
 ├── lib/
-│   └── design-tokens.ts
+│   ├── admin/                # admin data access
+│   ├── college/              # college dashboard queries
+│   ├── student/              # student portal queries
+│   ├── supabase/             # browser + service-role clients
+│   └── auth/                 # server auth helpers
 │
-├── hooks/
-│
+├── scripts/                  # seed + verification scripts
+├── supabase/migrations/      # 001 … 007 SQL migrations
+├── docs/                     # architecture / ERD / API notes
 ├── types/
-│
 ├── utils/
-│
-├── docs/
-│   ├── architecture.md
-│   ├── erd.md
-│   ├── api-design.md
-│   ├── dashboard-kpis.md
-│   └── meeting-notes.md
-│
-├── public/
-│
 ├── .env.example
 ├── package.json
 └── README.md
@@ -189,6 +207,47 @@ cd placement-dashboard-automation
 npm install
 ```
 
+### Configure the Database
+
+Create a Supabase project, then run the migrations in order in the SQL editor
+(or with `supabase db push` if the project is linked):
+
+```text
+supabase/migrations/001_employer_portal.sql
+supabase/migrations/002_employer_portal_addon.sql
+supabase/migrations/003_drop_addon_columns.sql
+supabase/migrations/004_platform_roles_and_tenancy.sql
+supabase/migrations/005_schema_alignment.sql      # missing columns + storage buckets
+supabase/migrations/006_rls_policies.sql          # portal RLS
+supabase/migrations/007_fix_rls_recursion.sql     # fixes O(n) policy recursion + buckets
+```
+
+> Migration `007` is required: without it the SECURITY INVOKER helper functions
+> recurse through the `users` RLS policy and every authenticated read fails with
+> `stack depth limit exceeded`.
+
+### Seed Demo Data
+
+```bash
+# 1. create the 7 demo auth users (password: Demo@1234)
+node scripts/seed-demo-accounts.mjs
+
+# 2. repair tenant links + seed the DIT-DEMO dataset (idempotent)
+node scripts/seed-demo-data.mjs
+```
+
+### Demo Logins
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Super Admin | `superadmin@placementhub.in` | `Demo@1234` |
+| College Admin (DIT-DEMO) | `admin@iit.demo` | `Demo@1234` |
+| Placement Committee | `committee@iit.demo` | `Demo@1234` |
+| Employer (TechCorp) | `hr@techcorp.demo` | `Demo@1234` |
+| Student | `arjun@demo.placementhub.in` | `Demo@1234` |
+| Student | `sneha@demo.placementhub.in` | `Demo@1234` |
+| Alumni | `priya@demo.placementhub.in` | `Demo@1234` |
+
 ### Run Development Server
 
 ```bash
@@ -199,6 +258,18 @@ npm run dev
 
 ```text
 http://localhost:3000
+```
+
+### Verify End to End
+
+```bash
+npx tsc --noEmit          # type check
+npm run build             # production build
+
+# with the app running (npm run dev or npx next start -p 3100):
+node scripts/smoke-test.mjs http://localhost:3000    # every role/page returns 200
+node scripts/rls-check.mjs                           # each portal can read its data via RLS
+node scripts/content-check.mjs http://localhost:3000 # server-rendered pages show seed data
 ```
 
 ---

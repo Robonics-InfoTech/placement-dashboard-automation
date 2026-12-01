@@ -3,6 +3,8 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+const VALID_STATUSES = ["scheduled", "ongoing", "completed", "cancelled"];
+
 // PATCH /api/employer/drives/[driveId] — update status
 export async function PATCH(
   req: NextRequest,
@@ -28,21 +30,22 @@ export async function PATCH(
   try { body = await req.json(); }
   catch { return NextResponse.json({ success: false, message: "Invalid JSON" }, { status: 400 }); }
 
-  const VALID_STATUSES = ["scheduled", "in_progress", "completed", "cancelled"];
-  if (!VALID_STATUSES.includes(body.status)) {
+  // Accept both spellings used across the UI.
+  const normalised = body.status === "in_progress" ? "ongoing" : body.status;
+  if (!VALID_STATUSES.includes(normalised)) {
     return NextResponse.json({ success: false, message: "Invalid status." }, { status: 422 });
   }
 
   // Verify ownership
   const { data: drive } = await supabaseAdmin
-    .from("drives").select("employer_id").eq("id", driveId).single();
+    .from("placement_drives").select("employer_id").eq("id", driveId).single();
   if (!drive || drive.employer_id !== profile.id) {
     return NextResponse.json({ success: false, message: "Not found or unauthorized." }, { status: 404 });
   }
 
   const { error } = await supabaseAdmin
-    .from("drives")
-    .update({ status: body.status, updated_at: new Date().toISOString() })
+    .from("placement_drives")
+    .update({ status: normalised, updated_at: new Date().toISOString() })
     .eq("id", driveId);
 
   if (error) return NextResponse.json({ success: false, message: error.message }, { status: 500 });

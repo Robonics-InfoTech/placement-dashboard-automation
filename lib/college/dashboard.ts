@@ -33,13 +33,23 @@ export async function getCollegeId(): Promise<string | null> {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
+  // Primary source: the user record (always present for a signed-in admin).
+  const { data: userRow } = await supabase
+    .from("users")
+    .select("college_id")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (userRow?.college_id) return userRow.college_id;
+
+  // Fallback: legacy admin profile table.
   const { data } = await supabase
     .from("college_admin_profiles")
     .select("college_id")
     .eq("user_id", user.id)
-    .single();
+    .maybeSingle();
 
-  return data?.college_id ?? null;
+  return data?.college_id ?? (user.user_metadata?.college_id as string | undefined) ?? null;
 }
 
 // ─── Stats ────────────────────────────────────────────────────────────────────
@@ -58,11 +68,12 @@ async function getTotalStudents(collegeId: string): Promise<number> {
  * Counts distinct employer_profiles via job_postings.
  */
 async function getRegisteredEmployers(collegeId: string): Promise<number> {
-  const { count } = await supabase
-    .from("job_postings")
-    .select("employer_id", { count: "exact", head: true })
+  const { data } = await supabase
+    .from("jobs")
+    .select("employer_id")
     .eq("college_id", collegeId);
-  return count ?? 0;
+
+  return new Set((data ?? []).map((r) => r.employer_id)).size;
 }
 
 /**
@@ -95,26 +106,10 @@ async function getPlacementsThisYear(collegeId: string): Promise<number> {
  * linked to this college via job_postings or tenant_id.
  */
 async function getPendingApprovals(collegeId: string): Promise<number> {
-  const { data: jobEmployerIds } = await supabase
-    .from("job_postings")
-    .select("employer_id")
-    .eq("college_id", collegeId);
-
-  const ids = [...new Set((jobEmployerIds ?? []).map((r) => r.employer_id))];
-
-  if (ids.length === 0) {
-    const { count } = await supabase
-      .from("employer_profiles")
-      .select("*", { count: "exact", head: true })
-      .eq("tenant_id", collegeId)
-      .eq("approval_status", "pending");
-    return count ?? 0;
-  }
-
   const { count } = await supabase
     .from("employer_profiles")
     .select("*", { count: "exact", head: true })
-    .in("id", ids)
+    .eq("college_id", collegeId)
     .eq("approval_status", "pending");
 
   return count ?? 0;

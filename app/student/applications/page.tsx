@@ -9,10 +9,20 @@ import { getStudentProfile } from "@/lib/student/jobs";
 import Link from "next/link";
 
 const STATUS_CONFIG: Record<string, { label: string; bg: string; color: string }> = {
-  applied:     { label: "Applied",     bg: "var(--info-light)",    color: "var(--info-text)" },
-  shortlisted: { label: "Shortlisted", bg: "var(--warning-light)", color: "var(--warning-text)" },
-  selected:    { label: "Selected",    bg: "var(--success-light)", color: "var(--success-text)" },
-  rejected:    { label: "Rejected",    bg: "var(--error-light)",   color: "var(--error-text)" },
+  applied:        { label: "Applied",         bg: "var(--info-light)",    color: "var(--info-text)" },
+  shortlisted:    { label: "Shortlisted",     bg: "var(--warning-light)", color: "var(--warning-text)" },
+  assessment:     { label: "Assessment",      bg: "var(--warning-light)", color: "var(--warning-text)" },
+  interview:      { label: "Interview",       bg: "var(--warning-light)", color: "var(--warning-text)" },
+  round_1:        { label: "Round 1",         bg: "var(--warning-light)", color: "var(--warning-text)" },
+  round_2:        { label: "Round 2",         bg: "var(--warning-light)", color: "var(--warning-text)" },
+  round_3:        { label: "Round 3",         bg: "var(--warning-light)", color: "var(--warning-text)" },
+  round_4:        { label: "Round 4",         bg: "var(--warning-light)", color: "var(--warning-text)" },
+  selected:       { label: "Selected",        bg: "var(--success-light)", color: "var(--success-text)" },
+  offer_extended: { label: "Offer Extended",  bg: "var(--success-light)", color: "var(--success-text)" },
+  offer_accepted: { label: "Offer Accepted",  bg: "var(--success-light)", color: "var(--success-text)" },
+  offer_declined: { label: "Offer Declined",  bg: "var(--error-light)",   color: "var(--error-text)" },
+  rejected:       { label: "Rejected",        bg: "var(--error-light)",   color: "var(--error-text)" },
+  withdrawn:      { label: "Withdrawn",       bg: "var(--bg-tertiary)",   color: "var(--text-muted)" },
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -53,7 +63,7 @@ export default function StudentApplicationsPage() {
     finally { setLoading(false); }
   }
 
-  const statuses = ["all", "applied", "shortlisted", "selected", "rejected"];
+  const statuses = ["all", "applied", "shortlisted", "offer_extended", "rejected"];
   const filtered = filter === "all" ? applications : applications.filter(a => a.application_status === filter);
 
   const counts = statuses.reduce((acc, s) => {

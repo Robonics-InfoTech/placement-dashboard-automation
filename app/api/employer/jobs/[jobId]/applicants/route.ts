@@ -3,6 +3,16 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+interface ApplicationRow {
+  id: string;
+  application_status: string | null;
+  rejection_reason: string | null;
+  current_round: number | null;
+  applied_at: string;
+  updated_at: string | null;
+  student_profiles: unknown;
+}
+
 // GET /api/employer/jobs/[jobId]/applicants
 export async function GET(
   req: NextRequest,
@@ -26,7 +36,7 @@ export async function GET(
   if (!profile) return NextResponse.json({ success: false, message: "Profile not found." }, { status: 404 });
 
   const { data: job } = await supabaseAdmin
-    .from("job_postings").select("employer_id").eq("id", jobId).single();
+    .from("jobs").select("employer_id").eq("id", jobId).single();
   if (!job || job.employer_id !== profile.id) {
     return NextResponse.json({ success: false, message: "Job not found or unauthorized." }, { status: 404 });
   }
@@ -35,14 +45,27 @@ export async function GET(
   const { data, error } = await supabaseAdmin
     .from("applications")
     .select(`
-      id, status, rejection_reason, current_round, applied_at, updated_at,
+      id, application_status, rejection_reason, current_round, applied_at, updated_at,
       student_profiles (
         id, full_name, branch, cgpa, resume_url, enrollment_number
       )
     `)
     .eq("job_id", jobId)
+    .is("deleted_at", null)
     .order("applied_at", { ascending: false });
 
   if (error) return NextResponse.json({ success: false, message: error.message }, { status: 500 });
-  return NextResponse.json({ success: true, data });
+
+  // Normalise to the shape the applicants board expects (`status`).
+  const rows = ((data ?? []) as ApplicationRow[]).map((row) => ({
+    id: row.id,
+    status: row.application_status ?? "applied",
+    rejection_reason: row.rejection_reason,
+    current_round: row.current_round ?? 1,
+    applied_at: row.applied_at,
+    updated_at: row.updated_at,
+    student_profiles: row.student_profiles,
+  }));
+
+  return NextResponse.json({ success: true, data: rows });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { approveEmployer } from "@/app/admin/employers/actions";
+import { approveEmployer } from "@/app/college/employers/actions";
 
 export default function ApproveButton({
   id,

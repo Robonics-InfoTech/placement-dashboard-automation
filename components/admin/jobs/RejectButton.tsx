@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { rejectJob } from "@/app/admin/jobs/actions";
+import { rejectJob } from "@/app/college/jobs/actions";
 
 export default function RejectButton({
   id,

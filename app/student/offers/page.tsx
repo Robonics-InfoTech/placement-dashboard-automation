@@ -84,11 +84,11 @@ export default function StudentOffersPage() {
                       {offer.joining_date ? new Date(offer.joining_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
                     </div>
                   </div>
-                  {offer.offer_issued_at && (
+                  {offer.offered_at && (
                     <div>
                       <div style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 4 }}>Issued On</div>
                       <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-                        {new Date(offer.offer_issued_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                        {new Date(offer.offered_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                       </div>
                     </div>
                   )}

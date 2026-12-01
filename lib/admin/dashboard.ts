@@ -77,7 +77,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     supabaseAdmin
       .from("jobs")
       .select("*", { head: true, count: "exact" })
-      .eq("status", "active")
+      .in("status", ["published", "active", "approved"])
       .is("deleted_at", null),
 
     supabaseAdmin
@@ -128,7 +128,7 @@ export async function getRecentStudents(): Promise<RecentStudent[]> {
     return [];
   }
 
-  return data ?? [];
+  return (data ?? []) as unknown as RecentStudent[];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -159,7 +159,7 @@ export async function getPendingEmployerApprovals(): Promise<
     return [];
   }
 
-  return data ?? [];
+  return (data ?? []) as unknown as PendingEmployerApproval[];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -189,5 +189,5 @@ export async function getUpcomingDrives(): Promise<UpcomingDrive[]> {
     return [];
   }
 
-  return data ?? [];
+  return (data ?? []) as unknown as UpcomingDrive[];
 }

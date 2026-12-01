@@ -5,8 +5,8 @@ import { Student } from "@/lib/admin/students";
 import VerifyButton from "./VerifyButton";
 import SuspendButton from "./SuspendButton";
 import StudentProfileModal from "./StudentProfileModal";
-import { bulkVerifyStudents } from "@/app/admin/students/actions";
-import { bulkSuspendStudents } from "@/app/admin/students/actions";
+import { bulkVerifyStudents } from "@/app/college/students/actions";
+import { bulkSuspendStudents } from "@/app/college/students/actions";
 
 
 interface Props {

@@ -61,6 +61,7 @@ export default function JobsTable({
         );
 
       case "pending":
+      case "draft":
         return (
           <span className="rounded-full bg-yellow-500/20 px-3 py-1 text-xs font-medium text-yellow-400">
             Pending
@@ -181,7 +182,7 @@ export default function JobsTable({
                     <div className="flex items-center gap-2">
                       <ViewButton job={job} />
 
-                      {job.status === "pending" && (
+                      {(job.status === "pending" || job.status === "draft") && (
                         <ApproveButton id={job.id} />
                       )}
 

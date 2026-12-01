@@ -4,7 +4,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import Card from "@/components/ui/Card";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
-import { Target, MapPin, Calendar, Users, IndianRupee, Search } from "lucide-react";
+import Link from "next/link";
+import { Target, MapPin, Calendar, Users, Search } from "lucide-react";
 
 export default function BrowseDrivesPage() {
   const [drives, setDrives] = useState<any[]>([]);
@@ -16,7 +17,7 @@ export default function BrowseDrivesPage() {
       const today = new Date().toISOString().split("T")[0];
       const { data } = await supabase
         .from("placement_drives")
-        .select(`*, companies:employer_profiles(company_name, industry, logo_url)`)
+        .select(`*, companies:employer_profiles(company_name, industry, logo_url), drive_jobs(job_id)`)
         .gte("drive_date", today)
         .eq("status", "scheduled")
         .order("drive_date")
@@ -29,7 +30,7 @@ export default function BrowseDrivesPage() {
 
   const filtered = drives.filter(d =>
     !search ||
-    d.title?.toLowerCase().includes(search.toLowerCase()) ||
+    d.drive_name?.toLowerCase().includes(search.toLowerCase()) ||
     d.companies?.company_name?.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -71,7 +72,7 @@ export default function BrowseDrivesPage() {
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 15, fontWeight: 700, color: "var(--text-primary)", marginBottom: 4 }}>
-                    {drive.title ?? drive.companies?.company_name ?? "Placement Drive"}
+                    {drive.drive_name ?? drive.companies?.company_name ?? "Placement Drive"}
                   </div>
                   <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 10 }}>
                     {drive.companies?.company_name} {drive.companies?.industry ? `· ${drive.companies.industry}` : ""}
@@ -101,9 +102,16 @@ export default function BrowseDrivesPage() {
                   <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: "var(--radius-full)", background: "var(--success-light)", color: "var(--success-text)" }}>
                     Open
                   </span>
-                  <button style={{ padding: "7px 16px", borderRadius: "var(--radius-md)", background: "var(--accent-primary)", color: "#fff", border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                  <Link
+                    href={
+                      drive.drive_jobs?.[0]?.job_id
+                        ? `/student/jobs/${drive.drive_jobs[0].job_id}`
+                        : "/student/jobs"
+                    }
+                    style={{ padding: "7px 16px", borderRadius: "var(--radius-md)", background: "var(--accent-primary)", color: "#fff", border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", textDecoration: "none" }}
+                  >
                     Apply Now
-                  </button>
+                  </Link>
                 </div>
               </div>
             </Card>

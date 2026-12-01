@@ -35,7 +35,7 @@ export async function PATCH(
   // Real columns: application_status (not status), join via jobs (not job_postings)
   const { data: app } = await supabaseAdmin
     .from("applications")
-    .select("application_status, job_id, student_id, jobs(employer_id)")
+    .select("application_status, job_id, student_id, jobs(employer_id), student_profiles(user_id)")
     .eq("id", appId)
     .single();
 
@@ -81,13 +81,18 @@ export async function PATCH(
 
   // Notification — real columns: message (not body), notification_type (not type)
   if (body.status === "rejected") {
-    await supabaseAdmin.from("notifications").insert({
-      user_id:           app.student_id,
-      notification_type: "rejection",
-      title:             "Application Update",
-      message:           `Your application status has been updated: Application Unsuccessful.${body.rejection_reason ? ` Reason: ${body.rejection_reason}` : ""}`,
-      link:              "/student/applications",
-    });
+    const studentUserId = (
+      app.student_profiles as unknown as { user_id: string } | null
+    )?.user_id;
+    if (studentUserId) {
+      await supabaseAdmin.from("notifications").insert({
+        user_id:           studentUserId,
+        notification_type: "rejection",
+        title:             "Application Update",
+        message:           `Your application status has been updated: Application Unsuccessful.${body.rejection_reason ? ` Reason: ${body.rejection_reason}` : ""}`,
+        link:              "/student/applications",
+      });
+    }
   }
 
   return NextResponse.json({ success: true, message: "Status updated." });

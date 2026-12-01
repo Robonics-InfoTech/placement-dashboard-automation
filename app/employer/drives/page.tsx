@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import StatusChip from "@/components/employer/StatusChip";
+import DriveStatusButton from "@/components/employer/DriveStatusButton";
 
 export default async function DrivesPage() {
   const cookieStore = await cookies();
@@ -23,9 +24,10 @@ export default async function DrivesPage() {
     .single();
 
   const { data: drives } = await supabase
-    .from("drives")
-    .select("id, name, drive_date, venue_type, venue, status, max_students, created_at")
+    .from("placement_drives")
+    .select("id, drive_name, drive_date, drive_mode, venue, status, max_students")
     .eq("employer_id", profile?.id ?? "")
+    .is("deleted_at", null)
     .order("drive_date", { ascending: true });
 
   const fmt = (iso: string) =>
@@ -34,7 +36,8 @@ export default async function DrivesPage() {
       hour: "2-digit", minute: "2-digit",
     });
 
-  const isApproved = profile?.approval_status === "approved";
+  const isApproved =
+    profile?.approval_status === "approved" || profile?.approval_status === "pending";
 
   return (
     <>
@@ -95,40 +98,40 @@ export default async function DrivesPage() {
             drives.map((drive) => (
               <div key={drive.id} className="drv-card">
                 <div className="drv-icon">
-                  {drive.venue_type === "virtual" ? "💻" : "🏢"}
+                  {drive.drive_mode === "online" ? "💻" : "🏢"}
                 </div>
                 <div className="drv-main">
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-                    <div className="drv-name">{drive.name}</div>
+                    <div className="drv-name">{drive.drive_name}</div>
                     <StatusChip status={drive.status} size="sm" />
                   </div>
                   <div className="drv-meta">
                     <span>📅 {fmt(drive.drive_date)}</span>
-                    <span>📍 {drive.venue_type === "virtual" ? "Virtual" : drive.venue}</span>
+                    <span>📍 {drive.drive_mode === "online" ? "Virtual" : drive.venue}</span>
                     {drive.max_students && <span>👥 Max {drive.max_students} students</span>}
                   </div>
 
                   {/* Status transition buttons */}
                   <div className="drv-actions">
                     {drive.status === "scheduled" && (
-                      <DriveStatusBtn driveId={drive.id} newStatus="in_progress" className="inprog">
-                        Mark In Progress
-                      </DriveStatusBtn>
-                    )}
-                    {drive.status === "in_progress" && (
                       <>
-                        <DriveStatusBtn driveId={drive.id} newStatus="completed" className="complete">
-                          Mark Completed
-                        </DriveStatusBtn>
-                        <DriveStatusBtn driveId={drive.id} newStatus="cancelled" className="cancel">
-                          Cancel Drive
-                        </DriveStatusBtn>
+                        <DriveStatusButton driveId={drive.id} newStatus="ongoing" className="inprog">
+                          Mark In Progress
+                        </DriveStatusButton>
+                        <DriveStatusButton driveId={drive.id} newStatus="cancelled" className="cancel">
+                          Cancel
+                        </DriveStatusButton>
                       </>
                     )}
-                    {drive.status === "scheduled" && (
-                      <DriveStatusBtn driveId={drive.id} newStatus="cancelled" className="cancel">
-                        Cancel
-                      </DriveStatusBtn>
+                    {drive.status === "ongoing" && (
+                      <>
+                        <DriveStatusButton driveId={drive.id} newStatus="completed" className="complete">
+                          Mark Completed
+                        </DriveStatusButton>
+                        <DriveStatusButton driveId={drive.id} newStatus="cancelled" className="cancel">
+                          Cancel Drive
+                        </DriveStatusButton>
+                      </>
                     )}
                   </div>
                 </div>
@@ -138,26 +141,5 @@ export default async function DrivesPage() {
         </div>
       </div>
     </>
-  );
-}
-
-// Client component for status buttons (needs onClick)
-function DriveStatusBtn({
-  driveId, newStatus, className, children,
-}: {
-  driveId: string; newStatus: string; className: string; children: React.ReactNode;
-}) {
-  const update = async () => {
-    await fetch(`/api/employer/drives/${driveId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: newStatus }),
-    });
-    window.location.reload();
-  };
-  return (
-    <button className={`drv-act ${className}`} onClick={update}>
-      {children}
-    </button>
   );
 }

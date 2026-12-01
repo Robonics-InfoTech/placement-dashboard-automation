@@ -14,14 +14,18 @@ export interface Student {
   active_backlogs: number;
   phone: string | null;
   photo_url: string | null;
+  resume_url: string | null;
+  linkedin_url: string | null;
+  github_url: string | null;
+  portfolio_url: string | null;
   placement_status: string;
   is_verified: boolean;
   is_suspended: boolean;
   created_at: string;
 }
 
-export async function getStudents() {
-  const { data, error } = await supabaseAdmin
+export async function getStudents(collegeId?: string | null) {
+  let query = supabaseAdmin
     .from("student_profiles")
     .select(`
       id,
@@ -37,6 +41,10 @@ export async function getStudents() {
       active_backlogs,
       phone,
       photo_url,
+      resume_url,
+      linkedin_url,
+      github_url,
+      portfolio_url,
       placement_status,
       is_verified,
       is_suspended,
@@ -45,12 +53,18 @@ export async function getStudents() {
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
 
+  if (collegeId) {
+    query = query.eq("college_id", collegeId);
+  }
+
+  const { data, error } = await query;
+
   if (error) {
     console.error("getStudents:", error);
     return [];
   }
 
-  return data as Student[];
+  return data as unknown as Student[];
 }
 
 export async function verifyStudent(

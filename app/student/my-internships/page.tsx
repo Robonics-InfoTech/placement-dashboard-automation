@@ -27,7 +27,7 @@ export default function MyInternshipsPage() {
         // Fetch internship applications (job_type = 'internship')
         const { data } = await supabase
           .from("applications")
-          .select(`*, jobs(title, company_name, location, job_type, ctc_min, ctc_max, deadline)`)
+          .select(`*, jobs(title, company_name, location, job_type, salary_package, application_deadline)`)
           .eq("student_id", student.id)
           .is("deleted_at", null)
           .order("applied_at", { ascending: false });

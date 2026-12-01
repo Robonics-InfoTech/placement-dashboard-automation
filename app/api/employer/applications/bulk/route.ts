@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   // Real table: applications — join via jobs (not job_postings), check employer_id
   const { data: apps } = await supabaseAdmin
     .from("applications")
-    .select("id, application_status, student_id, jobs!inner(employer_id)")
+    .select("id, application_status, student_id, student_profiles(user_id), jobs!inner(employer_id)")
     .in("id", applicationIds);
 
   if (!apps || apps.length === 0) {
@@ -78,14 +78,22 @@ export async function POST(req: NextRequest) {
 
   // Notifications — real columns: message (not body), notification_type (not type)
   if (status === "rejected") {
-    const notifRows = ownedApps.map((a) => ({
-      user_id:           a.student_id,
-      notification_type: "rejection",
-      title:             "Application Update",
-      message:           `Your application status has been updated: Application Unsuccessful.${rejection_reason ? ` Reason: ${rejection_reason}` : ""}`,
-      link:              "/student/applications",
-    }));
-    await supabaseAdmin.from("notifications").insert(notifRows);
+    const notifRows = ownedApps
+      .map((a) => ({
+        userId: (a.student_profiles as unknown as { user_id: string } | null)?.user_id,
+        studentId: a.student_id,
+      }))
+      .filter((entry) => Boolean(entry.userId))
+      .map((entry) => ({
+        user_id:           entry.userId as string,
+        notification_type: "rejection",
+        title:             "Application Update",
+        message:           `Your application status has been updated: Application Unsuccessful.${rejection_reason ? ` Reason: ${rejection_reason}` : ""}`,
+        link:              "/student/applications",
+      }));
+    if (notifRows.length > 0) {
+      await supabaseAdmin.from("notifications").insert(notifRows);
+    }
   }
 
   return NextResponse.json({

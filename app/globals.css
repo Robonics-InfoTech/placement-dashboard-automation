@@ -157,8 +157,6 @@
 @theme inline {
   --color-background: var(--bg-primary);
   --color-foreground: var(--text-primary);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

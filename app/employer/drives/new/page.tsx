@@ -30,7 +30,9 @@ export default function NewDrivePage() {
       const res = await fetch("/api/employer/jobs");
       if (res.ok) {
         const json = await res.json();
-        setJobs((json.data ?? []).filter((j: { status: string }) => j.status === "active"));
+        setJobs((json.data ?? []).filter((j: { status: string }) =>
+          ["active", "published", "approved", "draft"].includes(j.status)
+        ));
       }
     })();
   }, []);

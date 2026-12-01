@@ -38,7 +38,11 @@ export default function MyInterviewsPage() {
           .from("applications")
           .select(`id, application_status, applied_at, jobs(title, company_name, location, selection_rounds)`)
           .eq("student_id", student.id)
-          .in("application_status", ["shortlisted", "selected"])
+          .in("application_status", [
+            "shortlisted", "assessment", "interview",
+            "round_1", "round_2", "round_3", "round_4",
+            "selected", "offer_extended", "offer_accepted",
+          ])
           .is("deleted_at", null)
           .order("applied_at", { ascending: false });
         setInterviews(data ?? []);
@@ -85,20 +89,28 @@ export default function MyInterviewsPage() {
                   <div>
                     <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 10 }}>Selection Rounds</div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                      {rounds.map((round: any, i: number) => (
+                      {rounds.map((round: any, i: number) => {
+                        const isObj = round && typeof round === "object";
+                        const label = isObj
+                          ? ROUND_LABELS[round.type] ?? round.type ?? `Round ${i + 1}`
+                          : ROUND_LABELS[round] ?? round ?? `Round ${i + 1}`;
+                        const duration = isObj ? round.duration : undefined;
+                        const date = isObj ? round.date : undefined;
+                        return (
                         <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", borderRadius: "var(--radius-md)", background: "var(--bg-secondary)", border: "1px solid var(--border-secondary)" }}>
                           <div style={{ width: 24, height: 24, borderRadius: "50%", background: "var(--accent-light)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: "var(--accent-text)" }}>{i + 1}</div>
                           <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>{ROUND_LABELS[round.type] ?? round.type ?? `Round ${i + 1}`}</div>
-                            {round.duration && <div style={{ fontSize: 11, color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 4 }}><Clock size={11} />{round.duration}</div>}
+                            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>{label}</div>
+                            {duration && <div style={{ fontSize: 11, color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 4 }}><Clock size={11} />{duration}</div>}
                           </div>
-                          {round.date && (
+                          {date && (
                             <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "var(--text-muted)" }}>
-                              <Calendar size={12} />{new Date(round.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                              <Calendar size={12} />{new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                             </div>
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

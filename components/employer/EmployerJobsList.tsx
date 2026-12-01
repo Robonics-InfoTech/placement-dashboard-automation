@@ -28,8 +28,8 @@ export default function EmployerJobsList({ employerProfileId, isApproved }: Empl
 
         // Fetch jobs for this employer using the offline sync hook
         const jobsPromise = supabase
-            .from("job_postings")
-            .select("id, title, job_type, status, deadline, openings, created_at")
+            .from("jobs")
+            .select("id, title, job_type, employment_type, status, application_deadline, openings, created_at")
             .eq("employer_id", employerProfileId)
             .order("created_at", { ascending: false });
 
@@ -50,7 +50,13 @@ export default function EmployerJobsList({ employerProfileId, isApproved }: Empl
     new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
   const JOB_TYPE_LABEL: Record<string, string> = {
-    full_time: "Full-time", internship: "Internship", ppo: "PPO",
+    placement: "Placement",
+    internship: "Internship",
+    project: "Project",
+    hackathon: "Hackathon",
+    alumni: "Alumni",
+    full_time: "Full-time",
+    ppo: "PPO",
   };
 
   return (
@@ -137,14 +143,14 @@ export default function EmployerJobsList({ employerProfileId, isApproved }: Empl
                           color: "var(--accent-text)",
                         }}
                       >
-                        {JOB_TYPE_LABEL[job.job_type] ?? job.job_type}
+                        {JOB_TYPE_LABEL[job.employment_type] ?? JOB_TYPE_LABEL[job.job_type] ?? job.job_type}
                       </span>
                     </td>
                     <td style={{ padding: "16px 24px", color: "var(--text-secondary)", fontSize: 14 }}>
                       {job.openings}
                     </td>
                     <td style={{ padding: "16px 24px", color: "var(--text-secondary)", fontSize: 14 }}>
-                      {fmt(job.deadline)}
+                      {job.application_deadline ? fmt(job.application_deadline) : "—"}
                     </td>
                     <td style={{ padding: "16px 24px" }}>
                       <StatusBadge

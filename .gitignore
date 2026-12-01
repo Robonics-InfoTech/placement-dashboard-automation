@@ -50,6 +50,7 @@ db_cluster-*.backup.gz
 *.backup
 *.backup.gz
 *.sql
+!supabase/migrations/*.sql
 *.dump
 
 # supabase

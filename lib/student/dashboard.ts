@@ -23,10 +23,18 @@ export async function getDashboardStats(studentId: string) {
         break;
 
       case "shortlisted":
+      case "assessment":
+      case "interview":
+      case "round_1":
+      case "round_2":
+      case "round_3":
+      case "round_4":
         stats.shortlisted++;
         break;
 
       case "selected":
+      case "offer_extended":
+      case "offer_accepted":
         stats.selected++;
         break;
 

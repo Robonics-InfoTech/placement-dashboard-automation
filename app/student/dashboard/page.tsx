@@ -114,7 +114,7 @@ export default function StudentDashboardPage() {
             gap: 12,
           }}
         >
-          <NavigationCard title="Browse Drives" description="Find upcoming placement drives" href="/student/drives" icon="Target" disabled />
+          <NavigationCard title="Browse Drives" description="Find upcoming placement drives" href="/student/drives" icon="Target" />
           <NavigationCard title="My Applications" description="Track your application status" href="/student/applications" icon="FileText" />
           <NavigationCard title="My Offers" description="View and respond to offers" href="/student/offers" icon="Gift" />
           <NavigationCard title="My Profile" description="Update your profile and resume" href="/student/profile" icon="User" />

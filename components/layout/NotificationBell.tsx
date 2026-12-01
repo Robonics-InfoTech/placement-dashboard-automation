@@ -6,7 +6,8 @@ import { Bell } from "lucide-react";
 interface Notification {
   id: string;
   title: string;
-  body: string;
+  message: string;
+  body?: string;
   is_read: boolean;
   created_at: string;
   link?: string;
@@ -39,6 +40,20 @@ export default function NotificationBell() {
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  const handleMarkAllRead = async () => {
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markAllRead: true }),
+      });
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      setUnreadCount(0);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const formatTime = (iso: string) => {
     const d = new Date(iso);
@@ -127,7 +142,7 @@ export default function NotificationBell() {
           >
             <span style={{ fontWeight: 600, fontSize: 14, color: "var(--text-primary)" }}>Notifications</span>
             {unreadCount > 0 && (
-              <span style={{ fontSize: 12, color: "var(--accent-text)", cursor: "pointer" }}>
+              <span onClick={handleMarkAllRead} style={{ fontSize: 12, color: "var(--accent-text)", cursor: "pointer" }}>
                 Mark all read
               </span>
             )}
@@ -152,7 +167,7 @@ export default function NotificationBell() {
                 <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-primary)", marginBottom: 2 }}>
                   {n.title}
                 </div>
-                <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.4 }}>{n.body}</div>
+                <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.4 }}>{n.message ?? n.body}</div>
                 <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>
                   {formatTime(n.created_at)}
                 </div>

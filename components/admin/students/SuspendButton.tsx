@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { suspendStudent } from "@/app/admin/students/actions";
+import { suspendStudent } from "@/app/college/students/actions";
 
 interface Props {
   studentId: string;

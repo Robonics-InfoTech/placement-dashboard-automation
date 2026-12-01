@@ -48,11 +48,20 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  // Verify the JWT with Supabase — role is stored in user_metadata at signup.
-  // This avoids a DB round-trip and any RLS timing issues.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Authoritative check first; fall back to the cookie session if Supabase Auth
+  // is briefly unreachable so a network blip does not bounce users to login.
+  let user: { user_metadata?: Record<string, unknown> } | null = null;
+  try {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    try {
+      const { data } = await supabase.auth.getSession();
+      user = data.session?.user ?? null;
+    } catch {
+      user = null;
+    }
+  }
 
   const path = request.nextUrl.pathname;
 

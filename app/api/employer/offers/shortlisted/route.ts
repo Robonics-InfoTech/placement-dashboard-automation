@@ -25,17 +25,17 @@ export async function GET() {
     .from("applications")
     .select(`
       id,
-      status,
-      job_postings!inner ( id, title, employer_id ),
+      application_status,
+      jobs!inner ( id, title, employer_id ),
       student_profiles ( id, full_name, branch, cgpa, enrollment_number )
     `)
-    .in("status", ["shortlisted", "round_1", "round_2", "round_3", "round_4"])
-    .eq("job_postings.employer_id", profile.id);
+    .in("application_status", ["shortlisted", "round_1", "round_2", "round_3", "round_4"])
+    .eq("jobs.employer_id", profile.id);
 
   if (error) return NextResponse.json({ success: false, message: error.message }, { status: 500 });
 
   const mapped = (data ?? []).map((row) => {
-    const jp = row.job_postings as unknown as { title: string } | null;
+    const jp = row.jobs as unknown as { title: string } | null;
     const sp = row.student_profiles as unknown as {
       full_name: string | null; branch: string; cgpa: number; enrollment_number: string;
     } | null;

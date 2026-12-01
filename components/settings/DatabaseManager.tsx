@@ -5,7 +5,6 @@ import { localDb } from "@/lib/db/localDb";
 import { Download, Upload, Database, Loader2, Check, AlertTriangle } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
-import "dexie-export-import";
 
 export default function DatabaseManager() {
   const [isExporting, setIsExporting] = useState(false);
@@ -17,7 +16,7 @@ export default function DatabaseManager() {
       setIsExporting(true);
       setMessage(null);
       
-      const blob = await localDb.export();
+      const blob = await localDb.exportDatabase();
       
       // Create a download link for the blob
       const url = URL.createObjectURL(blob);
@@ -48,10 +47,7 @@ export default function DatabaseManager() {
       setIsImporting(true);
       setMessage(null);
       
-      await localDb.import(file, {
-        clearTablesBeforeImport: false, // Merge with existing data
-        overwriteValues: true,
-      });
+      await localDb.importDatabase(file);
       
       setMessage({ type: "success", text: "Data imported successfully!" });
       
