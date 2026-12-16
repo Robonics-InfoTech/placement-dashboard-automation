@@ -76,6 +76,8 @@ const CHECKS = [
   ["hr@techcorp.demo", "/employer/dashboard", ["TechCorp"], []],
   ["hr@techcorp.demo", "/employer/drives", ["TechCorp"], []],
   ["hr@techcorp.demo", "/employer/profile", ["TechCorp"], []],
+  ["hr@techcorp.demo", "/employer/analytics", ["Analytics"], []],
+  ["arjun@demo.placementhub.in", "/settings/account", ["Account Settings"], []],
   ["admin@iit.demo", "/college/students", ["Arjun"], ["No students"]],
   ["admin@iit.demo", "/college/employers/active", ["TechCorp"], []],
   ["admin@iit.demo", "/college/employers/pending", ["Infosys"], []],
@@ -85,6 +87,11 @@ const CHECKS = [
   ["admin@iit.demo", "/college/reports", ["Placement"], []],
   ["committee@iit.demo", "/committee/dashboard", ["Demo Institute of Technology"], []],
   ["superadmin@placementhub.in", "/admin/dashboard", ["Total Colleges", "Demo Institute of Technology"], []],
+  ["superadmin@placementhub.in", "/admin/analytics", ["Placement Velocity", "CTC Salary Bands"], []],
+  ["superadmin@placementhub.in", "/admin/audit-logs", ["Audit Log"], []],
+  ["superadmin@placementhub.in", "/admin/colleges", ["Demo Institute of Technology"], []],
+  ["superadmin@placementhub.in", "/admin/users", ["Platform Admin"], []],
+  ["superadmin@placementhub.in", "/admin/feedback", ["Feedback Inbox"], []],
 ];
 
 const failures = [];

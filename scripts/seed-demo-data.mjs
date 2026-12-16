@@ -50,7 +50,9 @@ const DRIVE = "33333333-3333-4333-8333-333333333333";
 const APP_1 = "44444444-4444-4444-8444-444444444441";
 const APP_2 = "44444444-4444-4444-8444-444444444442";
 const APP_3 = "44444444-4444-4444-8444-444444444443";
+const APP_4 = "44444444-4444-4444-8444-444444444444";
 const OFFER = "55555555-5555-4555-8555-555555555551";
+const OFFER_2 = "55555555-5555-4555-8555-555555555552";
 const DRIVE_JOB_1 = "66666666-6666-4666-8666-666666666661";
 const DRIVE_JOB_2 = "66666666-6666-4666-8666-666666666662";
 const RULE = "77777777-7777-4777-8777-777777777771";
@@ -344,6 +346,16 @@ async function main() {
       applied_at: new Date().toISOString(),
       updated_status_at: new Date().toISOString(),
     },
+    {
+      id: APP_4,
+      student_id: arjun.id,
+      job_id: JOB_DA,
+      drive_id: null,
+      application_status: "offer_extended",
+      current_round: 3,
+      applied_at: new Date().toISOString(),
+      updated_status_at: new Date().toISOString(),
+    },
   ]);
 
   await upsert("offers", {
@@ -360,7 +372,33 @@ async function main() {
     bond_clause: "12-month service agreement",
     offered_at: new Date().toISOString(),
   });
-  console.log("   Arjun → applied, Sneha → shortlisted + offer issued");
+
+  await upsert("offers", {
+    id: OFFER_2,
+    application_id: APP_4,
+    employer_id: techCorp.id,
+    student_id: arjun.id,
+    offer_type: "internship",
+    package_lpa: 7.5,
+    joining_date: "2027-07-01",
+    offer_status: "issued",
+    role_confirmed: "Data Analyst Intern",
+    location: "Bengaluru",
+    offered_at: new Date().toISOString(),
+  });
+
+  // Skills for the two DIT-DEMO students (profile strength + recommendations)
+  await upsert("student_skills", [
+    { id: 7000001, student_id: arjun.id, skill_name: "JavaScript", created_at: new Date().toISOString() },
+    { id: 7000002, student_id: arjun.id, skill_name: "React", created_at: new Date().toISOString() },
+    { id: 7000003, student_id: arjun.id, skill_name: "Node.js", created_at: new Date().toISOString() },
+    { id: 7000004, student_id: arjun.id, skill_name: "SQL", created_at: new Date().toISOString() },
+    { id: 7000005, student_id: sneha.id, skill_name: "SQL", created_at: new Date().toISOString() },
+    { id: 7000006, student_id: sneha.id, skill_name: "Excel", created_at: new Date().toISOString() },
+    { id: 7000007, student_id: sneha.id, skill_name: "Power BI", created_at: new Date().toISOString() },
+    { id: 7000008, student_id: sneha.id, skill_name: "Python", created_at: new Date().toISOString() },
+  ]);
+  console.log("   Arjun + applied + offer; Sneha + shortlisted + offer; 8 skills");
 
   // ── 11. Placement rules ───────────────────────────────────────────────────
   step("Seeding placement rules");

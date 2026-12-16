@@ -19,27 +19,42 @@ export default function LoginForm() {
     setLoading(true);
     setError("");
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      // Sign in through the rate-limited server route (audit_logs backed).
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
 
-    if (error) {
-      setError(error.message);
+      const data = (await res.json()) as {
+        success: boolean;
+        message: string;
+        role?: string;
+      };
+
+      if (!res.ok || !data.success) {
+        setError(data.message || "Unable to sign in. Please try again.");
+        return;
+      }
+
+      // The route writes the session cookies; read back the authenticated user
+      // so the role comes from authoritative user_metadata.
+      const { data: authData } = await supabase.auth.getUser();
+      const role =
+        (authData.user?.user_metadata?.role as string | undefined) ?? data.role;
+
+      if (!role) {
+        setError("Unable to determine your role. Please contact support.");
+        return;
+      }
+
+      window.location.href = getRoleHome(role);
+    } catch {
+      setError("Network error. Please check your connection and try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const user = data.user;
-    const role = user.user_metadata?.role as string | undefined;
-
-    if (!role) {
-      setError("Unable to determine your role. Please contact support.");
-      setLoading(false);
-      return;
-    }
-
-    window.location.href = getRoleHome(role);
   };
 
   const handleDemoSelect = (demoEmail: string, demoPassword: string) => {
@@ -159,17 +174,31 @@ export default function LoginForm() {
 
             {/* Password */}
             <div>
-              <label
-                style={{
-                  display: "block",
-                  fontSize: 13,
-                  fontWeight: 600,
-                  color: "var(--text-primary)",
-                  marginBottom: 6,
-                }}
-              >
-                Password
-              </label>
+              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: "var(--text-primary)",
+                    marginBottom: 6,
+                  }}
+                >
+                  Password
+                </label>
+                <a
+                  href="/auth/forgot-password"
+                  id="link-forgot-password"
+                  style={{
+                    fontSize: 12,
+                    color: "var(--accent-text)",
+                    textDecoration: "none",
+                    fontWeight: 600,
+                  }}
+                >
+                  Forgot password?
+                </a>
+              </div>
               <div style={{ position: "relative" }}>
                 <input
                   type={showPassword ? "text" : "password"}

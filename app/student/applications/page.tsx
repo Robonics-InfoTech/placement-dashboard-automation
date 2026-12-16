@@ -49,6 +49,8 @@ export default function StudentApplicationsPage() {
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>("all");
+  const [withdrawing, setWithdrawing] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => { load(); }, []);
 
@@ -63,7 +65,27 @@ export default function StudentApplicationsPage() {
     finally { setLoading(false); }
   }
 
-  const statuses = ["all", "applied", "shortlisted", "offer_extended", "rejected"];
+  async function withdraw(id: string) {
+    if (!confirm("Withdraw this application? You cannot re-apply to this job.")) return;
+    setWithdrawing(id);
+    setNotice(null);
+    try {
+      const { error } = await supabase
+        .from("applications")
+        .update({ application_status: "withdrawn" })
+        .eq("id", id);
+      if (error) throw error;
+      setNotice("Application withdrawn.");
+      await load();
+    } catch (err) {
+      setNotice("Could not withdraw this application. Please try again.");
+      console.error(err);
+    } finally {
+      setWithdrawing(null);
+    }
+  }
+
+  const statuses = ["all", "applied", "shortlisted", "offer_extended", "rejected", "withdrawn"];
   const filtered = filter === "all" ? applications : applications.filter(a => a.application_status === filter);
 
   const counts = statuses.reduce((acc, s) => {
@@ -73,7 +95,13 @@ export default function StudentApplicationsPage() {
 
   return (
     <div style={{ padding: "0 0 32px" }}>
-      <PageHeader title="My Drives" description="Track every placement drive application you've submitted." />
+      <PageHeader title="My Applications" description="Track every placement application you've submitted." />
+
+      {notice && (
+        <div style={{ margin: "12px 28px 0", padding: "10px 14px", borderRadius: "var(--radius-md)", background: "var(--info-light)", color: "var(--info-text)", fontSize: 13 }}>
+          {notice}
+        </div>
+      )}
 
       {/* Filter tabs */}
       <div style={{ display: "flex", gap: 8, padding: "20px 28px 0", flexWrap: "wrap" }}>
@@ -144,8 +172,17 @@ export default function StudentApplicationsPage() {
                   <StatusBadge status={app.application_status} />
                   {app.job_id && (
                     <Link href={`/student/jobs/${app.job_id}`} style={{ fontSize: 12, color: "var(--accent-text)", textDecoration: "none", fontWeight: 600 }}>
-                      View Drive →
+                      View Job →
                     </Link>
+                  )}
+                  {app.application_status === "applied" && (
+                    <button
+                      onClick={() => withdraw(app.id)}
+                      disabled={withdrawing === app.id}
+                      style={{ padding: "5px 12px", borderRadius: "var(--radius-md)", border: "1px solid var(--error)", background: "transparent", color: "var(--error)", fontSize: 12, fontWeight: 600, cursor: "pointer", opacity: withdrawing === app.id ? 0.6 : 1 }}
+                    >
+                      {withdrawing === app.id ? "Withdrawing…" : "Withdraw"}
+                    </button>
                   )}
                 </div>
               </div>

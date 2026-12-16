@@ -6,7 +6,9 @@ import {
   applyToJob,
   hasApplied,
 } from "@/lib/student/applications";
+import { getDocuments } from "@/lib/student/documents";
 import { supabase } from "@/lib/supabase/client";
+import Link from "next/link";
 
 type Props = {
   jobId: string;
@@ -17,7 +19,11 @@ export default function JobDetails({ jobId }: Props) {
   const [loading, setLoading] = useState(true);
 
   const [student, setStudent] = useState<any>(null);
-const [applied, setApplied] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [resumeName, setResumeName] = useState<string | null>(null);
+  const [applying, setApplying] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     loadJob();
@@ -44,6 +50,11 @@ async function loadJob() {
       jobId
     );
 
+    const documents = await getDocuments(user.id);
+    const primary = documents?.find(
+      (d: any) => d.document_type === "resume" && d.is_primary
+    );
+    setResumeName(primary?.document_name ?? null);
     setApplied(alreadyApplied);
   } finally {
     setLoading(false);
@@ -52,20 +63,32 @@ async function loadJob() {
 
 async function handleApply() {
   if (!student || !job) return;
+  setNotice(null);
+  if (!resumeName) {
+    setNotice("Set a primary resume in the Documents section before applying.");
+    return;
+  }
+  setShowConfirm(true);
+}
 
+async function confirmApply() {
+  if (!student || !job) return;
+  setApplying(true);
+  setNotice(null);
   try {
     await applyToJob({
       studentId: student.id,
       jobId: job.id,
       driveId: job.drive_id,
     });
-
     setApplied(true);
-
-    alert("Application submitted successfully!");
+    setShowConfirm(false);
+    setNotice("Application submitted successfully!");
   } catch (error) {
     console.error(error);
-    alert("Failed to submit application.");
+    setNotice("Failed to submit application. Please try again.");
+  } finally {
+    setApplying(false);
   }
 }
 
@@ -87,6 +110,12 @@ async function handleApply() {
 
   return (
     <div className="space-y-8">
+      {notice && (
+        <div style={{ padding: "12px 16px", borderRadius: "var(--radius-md)", background: notice.includes("successfully") ? "var(--success-light)" : "var(--info-light)", color: notice.includes("successfully") ? "var(--success-text)" : "var(--info-text)", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <span>{notice}</span>
+          {notice.includes("resume") && <Link href="/student/documents" style={{ color: "var(--accent-text)", fontWeight: 700 }}>Go to Documents →</Link>}
+        </div>
+      )}
 
       {/* Header */}
 
@@ -276,6 +305,28 @@ async function handleApply() {
 
       </div>
 
+      {/* Apply confirmation modal */}
+      {showConfirm && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 16 }}>
+          <div style={{ width: "min(480px, 100%)", background: "var(--bg-card)", border: "1px solid var(--border-primary)", borderRadius: "var(--radius-xl)", padding: 28 }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--text-primary)", marginBottom: 8 }}>Confirm application</h2>
+            <p style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 20 }}>
+              Apply to <strong style={{ color: "var(--text-primary)" }}>{job.title}</strong> at <strong style={{ color: "var(--text-primary)" }}>{job.company_name}</strong>?
+            </p>
+            <div style={{ padding: "12px 14px", borderRadius: "var(--radius-md)", background: "var(--bg-tertiary)", fontSize: 13, color: "var(--text-secondary)", marginBottom: 20 }}>
+              Attached resume: <strong style={{ color: "var(--text-primary)" }}>{resumeName}</strong>
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+              <button onClick={() => setShowConfirm(false)} style={{ padding: "9px 18px", borderRadius: "var(--radius-md)", border: "1px solid var(--border-primary)", background: "transparent", color: "var(--text-secondary)", fontWeight: 600, cursor: "pointer" }}>
+                Cancel
+              </button>
+              <button onClick={confirmApply} disabled={applying} style={{ padding: "9px 18px", borderRadius: "var(--radius-md)", border: "none", background: "var(--accent-primary)", color: "#fff", fontWeight: 700, cursor: "pointer", opacity: applying ? 0.7 : 1 }}>
+                {applying ? "Submitting…" : "Confirm & Apply"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

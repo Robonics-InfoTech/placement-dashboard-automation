@@ -53,7 +53,7 @@ const ROLES = [
       "/student/applications", "/student/drives", "/student/interviews",
       "/student/offers", "/student/notifications", "/student/profile",
       "/student/documents", "/student/mentors", "/student/my-internships",
-      "/student/feedback", "/student/getting-started",
+      "/student/feedback", "/student/getting-started", "/settings/account",
     ],
   },
   {
@@ -62,7 +62,7 @@ const ROLES = [
     routes: [
       "/employer/dashboard", "/employer/jobs", "/employer/jobs/new",
       "/employer/drives", "/employer/drives/new", "/employer/jobs/offers",
-      "/employer/jobs/offers/new", "/employer/profile",
+      "/employer/jobs/offers/new", "/employer/profile", "/employer/analytics",
       `/employer/jobs/${sweJob.id}/applicants`,
     ],
   },
@@ -84,7 +84,10 @@ const ROLES = [
   {
     role: "super_admin",
     email: "superadmin@placementhub.in",
-    routes: ["/admin/dashboard"],
+    routes: [
+      "/admin/dashboard", "/admin/analytics", "/admin/audit-logs",
+      "/admin/colleges", "/admin/users", "/admin/feedback",
+    ],
   },
   {
     role: "alumni",

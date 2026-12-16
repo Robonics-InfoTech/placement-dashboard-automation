@@ -89,11 +89,12 @@ export default async function SuperAdminDashboardPage() {
           Administration
         </h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
-          <NavigationCard title="Colleges" description="Manage registered institutions" href="/admin/colleges" icon="Building" disabled />
-          <NavigationCard title="Employers" description="Manage all employers" href="/admin/employers" icon="Building2" disabled />
-          <NavigationCard title="Users" description="Manage all platform users" href="/admin/users" icon="Users" disabled />
-          <NavigationCard title={`Feedback Inbox ${openFeedback > 0 ? `(${openFeedback})` : ""}`} description="Review all platform feedback" href="/admin/feedback" icon="Inbox" disabled />
-          <NavigationCard title="Audit Reports" description="Platform audit trail" href="/admin/audit" icon="Shield" disabled />
+          <NavigationCard title="Analytics" description="Platform-wide placement insights" href="/admin/analytics" icon="BarChart3" />
+          <NavigationCard title="Colleges" description="Manage registered institutions" href="/admin/colleges" icon="Building" />
+          <NavigationCard title="Employers" description="Manage all employers" href="/admin/employers" icon="Building2" />
+          <NavigationCard title="Users" description="Manage all platform users" href="/admin/users" icon="Users" />
+          <NavigationCard title={`Feedback Inbox ${openFeedback > 0 ? `(${openFeedback})` : ""}`} description="Review all platform feedback" href="/admin/feedback" icon="Inbox" />
+          <NavigationCard title="Audit Reports" description="Platform audit trail" href="/admin/audit-logs" icon="Shield" />
           <NavigationCard title="Error Logs" description="System error tracking" href="/admin/errors" icon="AlertTriangle" disabled />
           <NavigationCard title="Email Templates" description="Manage notification emails" href="/admin/email-templates" icon="Mail" disabled />
           <NavigationCard title="Settings" description="Platform configuration" href="/admin/settings" icon="Settings" disabled />

@@ -8,6 +8,7 @@ import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import StatusBadge from "@/components/ui/StatusBadge";
 import PageHeader from "@/components/ui/PageHeader";
+import RecommendedJobs from "@/components/student/RecommendedJobs";
 import { MapPin, Banknote, Calendar, Loader2, CheckCircle2, XCircle } from "lucide-react";
 
 export default function JobsPage() {
@@ -123,6 +124,8 @@ export default function JobsPage() {
       />
 
       <div style={{ padding: "0 28px" }}>
+        <RecommendedJobs />
+
         <Card style={{ marginBottom: 24 }}>
           <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
             <input

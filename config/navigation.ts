@@ -53,6 +53,7 @@ export const STUDENT_NAV: RoleNavigation = {
       label: "PROFILE & DOCUMENTS",
       items: [
         { label: "My Profile", href: "/student/profile", icon: "User" },
+        { label: "Account Settings", href: "/settings/account", icon: "Settings" },
         { label: "My CVs", href: "/student/cvs", icon: "FileText", comingSoon: true },
         { label: "Documents", href: "/student/documents", icon: "FolderOpen" },
       ],
@@ -102,6 +103,7 @@ export const ALUMNI_NAV: RoleNavigation = {
       label: "PROFILE & DOCUMENTS",
       items: [
         { label: "My Profile", href: "/alumni/profile", icon: "User" },
+        { label: "Account Settings", href: "/settings/account", icon: "Settings" },
         { label: "Documents", href: "/alumni/documents", icon: "FolderOpen", comingSoon: true },
       ],
     },
@@ -116,6 +118,7 @@ export const EMPLOYER_NAV: RoleNavigation = {
       label: "OVERVIEW",
       items: [
         { label: "Dashboard", href: "/employer/dashboard", icon: "LayoutDashboard" },
+        { label: "Analytics", href: "/employer/analytics", icon: "BarChart3" },
         { label: "Getting Started", href: "/employer/getting-started", icon: "Rocket", comingSoon: true },
         { label: "Campus Partnerships", href: "/employer/partnerships", icon: "Handshake", comingSoon: true },
         { label: "Alerts", href: "/employer/alerts", icon: "Bell", comingSoon: true },
@@ -135,7 +138,7 @@ export const EMPLOYER_NAV: RoleNavigation = {
       items: [
         { label: "Applications", href: "/employer/applications", icon: "FileText", comingSoon: true },
         { label: "Shortlisted", href: "/employer/shortlisted", icon: "CheckCircle", comingSoon: true },
-        { label: "Offers", href: "/employer/offers", icon: "Gift" },
+        { label: "Offers", href: "/employer/jobs/offers", icon: "Gift" },
         { label: "Offer Templates", href: "/employer/offer-templates", icon: "FileBox", comingSoon: true },
       ],
     },
@@ -150,6 +153,7 @@ export const EMPLOYER_NAV: RoleNavigation = {
       label: "ORGANIZATION",
       items: [
         { label: "Company Profile", href: "/employer/profile", icon: "Building2" },
+        { label: "Account Settings", href: "/settings/account", icon: "Settings" },
         { label: "Feedback", href: "/employer/feedback", icon: "MessageSquare", comingSoon: true },
       ],
     },
@@ -165,7 +169,7 @@ export const COLLEGE_ADMIN_NAV: RoleNavigation = {
       items: [
         { label: "Dashboard", href: "/college/dashboard", icon: "LayoutDashboard" },
         { label: "Getting Started", href: "/college/getting-started", icon: "Rocket", comingSoon: true },
-        { label: "Students", href: "/college/students", icon: "Users", comingSoon: true },
+        { label: "Students", href: "/college/students", icon: "Users" },
         { label: "Applications", href: "/college/applications", icon: "FileText", comingSoon: true },
         { label: "Drives", href: "/college/drives", icon: "Target", comingSoon: true },
         { label: "Analytics", href: "/college/analytics", icon: "BarChart3", comingSoon: true },
@@ -190,30 +194,31 @@ export const COLLEGE_ADMIN_NAV: RoleNavigation = {
     {
       label: "EMPLOYER MANAGEMENT",
       items: [
-        { label: "Employers", href: "/college/employers", icon: "Building2", comingSoon: true },
-        { label: "Employer Approvals", href: "/college/employer-approvals", icon: "UserCheck", comingSoon: true },
+        { label: "Employers", href: "/college/employers", icon: "Building2" },
+        { label: "Employer Approvals", href: "/college/employers/pending", icon: "UserCheck" },
       ],
     },
     {
       label: "REPORTING",
       items: [
         { label: "Placement Statistics", href: "/college/statistics", icon: "PieChart", comingSoon: true },
-        { label: "Export Reports", href: "/college/reports", icon: "Download", comingSoon: true },
+        { label: "Export Reports", href: "/college/reports", icon: "Download" },
       ],
     },
     {
       label: "COMMUNICATION",
       items: [
         { label: "Notifications", href: "/college/notifications", icon: "Bell", comingSoon: true },
-        { label: "Announcements", href: "/college/announcements", icon: "Megaphone", comingSoon: true },
+        { label: "Announcements", href: "/college/announcements", icon: "Megaphone" },
         { label: "Feedback", href: "/college/feedback", icon: "MessageSquare", comingSoon: true },
       ],
     },
     {
       label: "SETTINGS",
       items: [
-        { label: "Placement Rules", href: "/college/placement-rules", icon: "Settings", comingSoon: true },
+        { label: "Placement Rules", href: "/college/settings/placement-rules", icon: "Settings" },
         { label: "Institution Settings", href: "/college/settings", icon: "Building", comingSoon: true },
+        { label: "Account Settings", href: "/settings/account", icon: "Settings" },
       ],
     },
   ],
@@ -242,6 +247,7 @@ export const COMMITTEE_NAV: RoleNavigation = {
       label: "SUPPORT",
       items: [
         { label: "Feedback", href: "/committee/feedback", icon: "MessageSquare", comingSoon: true },
+        { label: "Account Settings", href: "/settings/account", icon: "Settings" },
       ],
     },
   ],
@@ -261,9 +267,10 @@ export const SUPER_ADMIN_NAV: RoleNavigation = {
     {
       label: "PLATFORM DIRECTORY",
       items: [
-        { label: "Colleges", href: "/admin/colleges", icon: "Building", comingSoon: true },
-        { label: "Employers", href: "/admin/employers", icon: "Building2", comingSoon: true },
-        { label: "Users", href: "/admin/users", icon: "Users", comingSoon: true },
+        { label: "Colleges", href: "/admin/colleges", icon: "Building" },
+        { label: "Employers", href: "/admin/employers", icon: "Building2" },
+        { label: "Users", href: "/admin/users", icon: "Users" },
+        { label: "Analytics", href: "/admin/analytics", icon: "BarChart3" },
         { label: "Marketplace", href: "/admin/marketplace", icon: "Store", comingSoon: true },
       ],
     },
@@ -271,7 +278,7 @@ export const SUPER_ADMIN_NAV: RoleNavigation = {
       label: "COMMUNICATION & SUPPORT",
       items: [
         { label: "Email Templates", href: "/admin/email-templates", icon: "Mail", comingSoon: true },
-        { label: "Feedback Inbox", href: "/admin/feedback", icon: "Inbox", comingSoon: true },
+        { label: "Feedback Inbox", href: "/admin/feedback", icon: "Inbox" },
       ],
     },
     {
@@ -279,8 +286,9 @@ export const SUPER_ADMIN_NAV: RoleNavigation = {
       items: [
         { label: "Onboarding", href: "/admin/onboarding", icon: "UserPlus", comingSoon: true },
         { label: "Error Logs", href: "/admin/errors", icon: "AlertTriangle", comingSoon: true },
-        { label: "Audit Reports", href: "/admin/audit", icon: "Shield", comingSoon: true },
+        { label: "Audit Reports", href: "/admin/audit-logs", icon: "Shield" },
         { label: "Settings", href: "/admin/settings", icon: "Settings", comingSoon: true },
+        { label: "Account Settings", href: "/settings/account", icon: "Settings" },
       ],
     },
   ],

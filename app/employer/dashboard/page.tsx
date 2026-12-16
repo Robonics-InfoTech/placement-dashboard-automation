@@ -97,7 +97,8 @@ export default async function EmployerDashboardPage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
           <NavigationCard title="Job Postings" description="View and manage your job posts" href="/employer/jobs" icon="Briefcase" />
           <NavigationCard title="Placement Drives" description="Manage upcoming campus drives" href="/employer/drives" icon="Target" />
-          <NavigationCard title="Offers" description="View and manage offers" href="/employer/offers" icon="Gift" />
+          <NavigationCard title="Offers" description="View and manage offers" href="/employer/jobs/offers" icon="Gift" />
+          <NavigationCard title="Analytics" description="Recruitment performance insights" href="/employer/analytics" icon="BarChart3" />
           <NavigationCard title="Company Profile" description="Update your company details" href="/employer/profile" icon="Building2" />
         </div>
       </div>

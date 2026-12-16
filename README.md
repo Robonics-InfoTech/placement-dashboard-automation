@@ -267,9 +267,9 @@ npx tsc --noEmit          # type check
 npm run build             # production build
 
 # with the app running (npm run dev or npx next start -p 3100):
-node scripts/smoke-test.mjs http://localhost:3000    # every role/page returns 200
-node scripts/rls-check.mjs                           # each portal can read its data via RLS
-node scripts/content-check.mjs http://localhost:3000 # server-rendered pages show seed data
+node scripts/smoke-test.mjs http://localhost:3000    # 44/44 role routes return 200
+node scripts/rls-check.mjs                           # 40/40 authenticated data checks pass
+node scripts/content-check.mjs http://localhost:3000 # 19/19 server pages show seed data
 ```
 
 ---
